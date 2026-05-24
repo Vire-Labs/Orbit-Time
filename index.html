@@ -3,29 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vire Orbit</title>
+    <title>Vire Orbit | System</title>
     <style>
         body {
             margin: 0; background: #050505; color: white;
             display: flex; align-items: center; justify-content: center;
-            height: 100vh; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            height: 100vh; overflow: hidden; font-family: monospace;
         }
         .orbit {
-            position: absolute; border: 1px solid rgba(255,255,255,0.15);
-            border-radius: 50%; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-            display: flex; justify-content: center;
+            position: absolute; border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 50%; display: flex; justify-content: center;
+            transition: transform 0.1s linear;
         }
-        #sec { width: 300px; height: 300px; border-color: rgba(255,255,255,0.05); }
-        #min { width: 240px; height: 240px; border-color: rgba(255,255,255,0.15); }
-        #hour { width: 180px; height: 180px; border-color: rgba(255,255,255,0.3); }
+        /* Puntos de referencia */
+        .orbit::before {
+            content: ''; position: absolute; top: -5px;
+            width: 10px; height: 10px; background: white; border-radius: 50%;
+            box-shadow: 0 0 10px white;
+        }
+        #sec { width: 300px; height: 300px; border-color: rgba(255,255,255,0.1); }
+        #min { width: 220px; height: 220px; border-color: rgba(255,255,255,0.2); }
+        #hour { width: 140px; height: 140px; border-color: rgba(255,255,255,0.4); }
         
+        .status {
+            position: absolute; top: 30px; font-size: 0.6em; letter-spacing: 4px;
+            opacity: 0.5; text-transform: uppercase;
+        }
         .footer { 
-            position: absolute; bottom: 30px; opacity: 0.3; 
-            font-size: 0.7em; letter-spacing: 3px; text-transform: uppercase;
+            position: absolute; bottom: 30px; opacity: 0.5; 
+            font-size: 0.6em; letter-spacing: 3px; text-transform: uppercase;
         }
     </style>
 </head>
 <body>
+
+    <div class="status" id="sysStatus">SYSTEM: INITIALIZING...</div>
 
     <div id="sec" class="orbit"></div>
     <div id="min" class="orbit"></div>
@@ -36,15 +48,19 @@
     <script>
         function update() {
             const now = new Date();
-            const s = now.getSeconds();
-            const m = now.getMinutes();
-            const h = now.getHours() % 12;
+            const ms = now.getMilliseconds();
+            const s = now.getSeconds() + (ms / 1000);
+            const m = now.getMinutes() + (s / 60);
+            const h = (now.getHours() % 12) + (m / 60);
 
             document.getElementById('sec').style.transform = `rotate(${s * 6}deg)`;
-            document.getElementById('min').style.transform = `rotate(${m * 6 + s * 0.1}deg)`;
-            document.getElementById('hour').style.transform = `rotate(${h * 30 + m * 0.5}deg)`;
+            document.getElementById('min').style.transform = `rotate(${m * 6}deg)`;
+            document.getElementById('hour').style.transform = `rotate(${h * 30}deg)`;
+            
+            document.getElementById('sysStatus').innerText = "SYSTEM: ONLINE - " + now.toLocaleTimeString();
+            
+            requestAnimationFrame(update);
         }
-        setInterval(update, 1000);
         update();
     </script>
 </body>
